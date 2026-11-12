@@ -101,7 +101,7 @@ def manhattan(a: Cell, b: Cell) -> float:
     Why admissible here: every move enters a cell that costs at least 1.
     """
     # YOUR CODE HERE
-    raise NotImplementedError("manhattan() not implemented yet")
+    return abs(a[0]-b[0])+abs(a[1]-b[1])
 
 
 def euclidean(a: Cell, b: Cell) -> float:
@@ -110,7 +110,7 @@ def euclidean(a: Cell, b: Cell) -> float:
     Example: euclidean((0, 0), (3, 4)) == 5.0
     """
     # YOUR CODE HERE
-    raise NotImplementedError("euclidean() not implemented yet")
+    return math.sqrt((a[0] - b[0])** 2+(a[1] - b[1])**2)
 
 
 # ---------------------------------------------------------------- ALGORITHMS
