@@ -125,7 +125,26 @@ def bfs(problem: GridProblem) -> SearchResult:
       - result cost: use path_cost(problem, path)
     """
     # YOUR CODE HERE
-    raise NotImplementedError("bfs() not implemented yet")
+    
+    frontier = deque([problem.start])
+    parent = {problem.start: None}
+    expansion=0 
+    while frontier:
+        cell=frontier.popleft()
+        expansion+=1
+        if problem.is_goal(cell):
+            path = reconstruct_path(parent, problem.goal)
+            return SearchResult( path=path,cost=path_cost(problem, path),expanded=expansion,)
+        for neighbor in problem.neighbors(cell):
+            if neighbor not in parent:
+                parent[neighbor]=cell
+                frontier.append(neighbor)
+    return SearchResult(expanded=expansion,)
+
+
+
+
+
 
 
 def ucs(problem: GridProblem) -> SearchResult:
@@ -139,8 +158,8 @@ def ucs(problem: GridProblem) -> SearchResult:
       - for each neighbour n: new_g = g[cell] + problem.cost(n); keep it if it is better
     """
     # YOUR CODE HERE
-    raise NotImplementedError("ucs() not implemented yet")
-
+    frontier = deque([problem.start])
+    parent = {problem.start: None}
 
 def astar(problem: GridProblem,
           heuristic: Callable[[Cell, Cell], float] = manhattan) -> SearchResult:
