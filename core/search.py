@@ -158,8 +158,28 @@ def ucs(problem: GridProblem) -> SearchResult:
       - for each neighbour n: new_g = g[cell] + problem.cost(n); keep it if it is better
     """
     # YOUR CODE HERE
-    frontier = deque([problem.start])
+    frontier = [(0,0,problem.start)]
     parent = {problem.start: None}
+    g={problem.start:0}
+    expanded=set()
+    tie=0
+    while frontier:
+        cost_so_far,_,cell=heapq.heappop(frontier)
+        if cell in expanded:
+            continue
+        expanded.add(cell)
+        if problem.is_goal(cell):
+            path=reconstruct_path(parent,cell)
+            return SearchResult(path=path, cost=cost_so_far,expanded=len(expanded),)
+        for neighbor in problem.neighbors(cell):
+            new_cost=cost_so_far+problem.cost(neighbor)
+            if new_cost<g.get(neighbor, float("inf")):
+                g[neighbor]=new_cost
+                parent[neighbor]=cell
+                tie+=1
+                heapq.heappush(frontier,(new_cost, tie, neighbor))
+    return SearchResult(expanded=len(expanded))
+            
 
 def astar(problem: GridProblem,
           heuristic: Callable[[Cell, Cell], float] = manhattan) -> SearchResult:
