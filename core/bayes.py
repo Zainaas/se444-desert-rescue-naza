@@ -41,8 +41,10 @@ def normalize(weights: Dict[Cell, float]) -> Belief:
     """Divide every weight by the total so the values sum to 1.
     Raise ValueError if the total is 0."""
     # YOUR CODE HERE
-    raise NotImplementedError("normalize() not implemented yet")
-
+    total = sum(weights.values())
+    if total ==0:
+        raise ValueError("No weight")
+    return {c: w/total for c,w in weights.items()}
 
 def update_after_miss(belief: Belief, cell: Cell, p_detect: float) -> Belief:
     """New belief after scanning `cell` and seeing nothing (formula above).

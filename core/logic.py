@@ -64,13 +64,15 @@ class KnowledgeBase:
     def tell_fact(self, symbol: str) -> None:
         """Add a known-true symbol."""
         # YOUR CODE HERE
-        raise NotImplementedError("tell_fact() not implemented yet")
-
+        self.facts.add(symbol) # I will write this symbol on the list of things I know are true.
     def tell_rule(self, premises: Iterable[str], conclusion: str) -> None:
         """Add the Horn rule  premises => conclusion.
         Do not store the same rule twice."""
         # YOUR CODE HERE
-        raise NotImplementedError("tell_rule() not implemented yet")
+        rule = Rule(frozenset(premises),conclusion) # two rules with same premis and conclusion are equal
+        if rule not in self.rules:
+            self.rules.append(rule)
+        # facts are stored in sets while rules are stored in lists need to manually check duplicates 
 
     def forward_chain(self) -> Set[str]:
         """Apply rules until nothing new can be proved.
@@ -86,12 +88,21 @@ class KnowledgeBase:
         count of premises not yet proved; pop symbols from an agenda and decrement.
         """
         # YOUR CODE HERE
-        raise NotImplementedError("forward_chain() not implemented yet")
-
+        prevFacts = set(self.facts)
+        changed = True
+        while changed: #keep applying rules until no more factes can be inferred 
+            changed = False
+            for rule in self.rules:
+                if rule.conclusion not in self.facts and rule.premises <= self.facts:
+                    self.facts.add(rule.conclusion)
+                    changed = True
+        return self.facts - prevFacts # return newly discovered factss
     def ask(self, symbol: str) -> bool:
         """True if the KB proves `symbol` (run forward chaining first)."""
         # YOUR CODE HERE
-        raise NotImplementedError("ask() not implemented yet")
+        self.forward_chain()
+        return symbol in self.facts # check whether the requested symbol exists in the known facts , return True if it was proved, else False.
+
 
 
 # ---------------------------------------------------------------- PERCEPTS
@@ -117,9 +128,21 @@ def percept_rules(cell: Cell, dust: bool,
                  Rule({"Dust_1_1", "Safe_0_1"}, "Storm_1_2")]
     """
     # YOUR CODE HERE
-    raise NotImplementedError("percept_rules() not implemented yet")
+    facts = [sym("Safe", cell)]
+    rules = []
 
-
+    if not dust: #no dust means there is no sanstrom in the neighboring cell
+        notDust = sym("NoDust", cell) # add the no dust percept in the facts
+        facts.append(notDust)
+        for n in neighbors:
+            rules.append(Rule(frozenset({notDust}), sym("Safe", n)))
+    else: # dust means that at least one neighboring cell can have a sandstorm
+        dust = sym("Dust",cell)
+        facts.append(dust)
+        for n in neighbors: # 
+            others = {sym("Safe",m) for m in neighbors if m != n} # if all other neighbors are safe the candidate must be storm
+            rules.append(Rule(frozenset({dust} | others),sym("Storm",n))) # if dust in current cell and all other candidates are safe then thr candidate neighbor is a storm 
+    return facts, rules
 # ---------------------------------------------------------------- PROVIDED
 class SafetyMap:
     """What the drone has proved about sandstorms. PROVIDED - uses your KB.
