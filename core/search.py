@@ -189,6 +189,27 @@ def astar(problem: GridProblem,
     as UCS but usually expands fewer cells. Show this in your report.
     """
     # YOUR CODE HERE
-    raise NotImplementedError("astar() not implemented yet")
+    start, goal = problem.start, problem.goal
+    frontier = [(heuristic(start, goal), 0, start)]   # (f, tie, cell)
+    parent = {start: None}
+    g = {start: 0}
+    expanded = set()
+    tie = 0
+    while frontier:
+        _, _, cell = heapq.heappop(frontier)
+        if cell in expanded:
+            continue
+        expanded.add(cell)
+        if problem.is_goal(cell):
+            path = reconstruct_path(parent, cell)
+            return SearchResult(path=path, cost=g[cell], expanded=len(expanded))
+        for neighbor in problem.neighbors(cell):
+            new_g = g[cell] + problem.cost(neighbor)
+            if new_g < g.get(neighbor, float("inf")):
+                g[neighbor] = new_g
+                parent[neighbor] = cell
+                tie += 1
+                heapq.heappush(frontier, (new_g + heuristic(neighbor, goal), tie, neighbor))
+    return SearchResult(expanded=len(expanded))
 
 

@@ -137,7 +137,21 @@ class RescueDrone:
           6. return route.path   (a one-cell path [self.pos] means "scan here again")
         """
         # YOUR CODE HERE
-        raise NotImplementedError("plan_next_leg() not implemented yet")
+        # cells where no sandstorm 
+        safe = self.safety.safe_cells()
+        while True:
+            candidates = safe - self.excluded #lets only consider safe cells we have not found unreachable
+            target = choose_search_cell( #bayes picks the best ceell to scan
+                self.belief, # current belief map
+                self.world.detect_prob, # camera detection chance per cell
+                candidates, # cells we are allowed to pick
+                lambda c: manhattan(self.pos,c)) # travel cost = distance from drone
+            if target is None: #nothing left to search
+                return[]
+            route = astar(GridProblem(self.world,self.pos,target,allowed=safe),manhattan)#a* route to the target flying only through safe cells
+            if route.found: # route found return it
+                return route.path
+            self.excluded.add(target) #unreachable so cross it off and pick again
 
     # ------------------------------------------------------------ PROVIDED
     def search(self, on_step: Optional[Callable[["RescueDrone"], None]] = None) -> str:
