@@ -50,14 +50,18 @@ def update_after_miss(belief: Belief, cell: Cell, p_detect: float) -> Belief:
     """New belief after scanning `cell` and seeing nothing (formula above).
     Return a NEW dict; the input dict must not change."""
     # YOUR CODE HERE
-    raise NotImplementedError("update_after_miss() not implemented yet")
-
-
+    p_miss = 1 - belief[cell] * p_detect
+    new_belief = {}
+    for c, probability in belief.items():
+        if c==cell:
+            new_belief[c] = probability * (1 - p_detect) / p_miss 
+        else:
+            new_belief[c] = probability / p_miss
+    return new_belief
 def detection_chance(belief: Belief, cell: Cell, p_detect: float) -> float:
     """P(the next scan of `cell` finds the hiker) = belief[cell] * d(cell)."""
     # YOUR CODE HERE
-    raise NotImplementedError("detection_chance() not implemented yet")
-
+    return belief.get(cell, 0.0) * p_detect
 
 def choose_search_cell(belief: Belief,
                        p_detect_of: Callable[[Cell], float],
@@ -71,7 +75,19 @@ def choose_search_cell(belief: Belief,
     cell tuple, so results are reproducible. Return None if there are no candidates.
     """
     # YOUR CODE HERE
-    raise NotImplementedError("choose_search_cell() not implemented yet")
+    best_cell = None
+    highest_score = 0
+
+    for c in candidates:
+        score = detection_chance(belief, c, p_detect_of(c)) / (1 + travel_cost(c))
+
+        if best_cell is None:
+            best_cell = c
+            highest_score = score
+        elif score > highest_score or (score == highest_score and c < best_cell):
+            best_cell = c
+            highest_score = score
+    return best_cell
 
 
 # ---------------------------------------------------------------- PROVIDED
