@@ -137,15 +137,57 @@ class RescueDrone:
           6. return route.path   (a one-cell path [self.pos] means "scan here again")
         """
         # YOUR CODE HERE
-        # cells where no sandstorm 
         safe = self.safety.safe_cells()
+        storms = self.safety.storm_cells()
+        passable = set(self.world.passable_cells())
+        q=6/len(passable)
+        unknown = passable - (safe | storms | self.excluded)
+        
+        # cells where no sandstorm 
         while True:
+            
             candidates = safe - self.excluded #lets only consider safe cells we have not found unreachable
             target = choose_search_cell( #bayes picks the best ceell to scan
                 self.belief, # current belief map
                 self.world.detect_prob, # camera detection chance per cell
                 candidates, # cells we are allowed to pick
                 lambda c: manhattan(self.pos,c)) # travel cost = distance from drone
+
+            if getattr(self,"risk_aware",False):
+                MAX_RISK=0.10
+                def score(c):
+                    return self.belief.get(c,0.0) * self.world.detect_prob(c)/(1+manhattan(self.pos,c))
+                best=None
+                best_value=score(target) if target is not None else 0.0
+                for c in sorted(unknown):
+                    if c in self.excluded:
+                        continue
+                    if not any(n in self.safety.visited for n in self.world.neighbors(c)):
+                        continue
+                    risk = q
+                    for d in self.world.neighbors(c):
+                        if f"Dust_{d[0]}_{d[1]}" not in self.safety.kb.facts:
+                            continue
+                        nbrs=self.world.neighbors(d)
+                        if any(n in storms for n in nbrs):
+                            continue
+                        k=sum(1 for n in nbrs if n not in safe and n not in storms)
+                        if k==0:
+                            continue # avoid deviding by zero
+                        risk=max(risk,q/(1-(1-q)**k))
+                    if risk>MAX_RISK:
+                        continue
+                    value=(1-risk)*score(c)
+                    if value>best_value:
+                        best, best_value=c,value
+                if best is not None:
+                    route = astar(GridProblem(self.world,self.pos,best,allowed=safe|{best}),manhattan)
+                    if route.found:
+                        return route.path
+                    self.excluded.add(best)
+                    continue
+                
+            
             if target is None: #nothing left to search
                 return[]
             route = astar(GridProblem(self.world,self.pos,target,allowed=safe),manhattan)#a* route to the target flying only through safe cells
