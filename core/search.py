@@ -101,7 +101,7 @@ def manhattan(a: Cell, b: Cell) -> float:
     Why admissible here: every move enters a cell that costs at least 1.
     """
     # YOUR CODE HERE
-    return abs(a[0]-b[0])+abs(a[1]-b[1])
+    return abs(a[0]-b[0])+abs(a[1]-b[1]) # row difference + column difference
 
 
 def euclidean(a: Cell, b: Cell) -> float:
@@ -110,7 +110,7 @@ def euclidean(a: Cell, b: Cell) -> float:
     Example: euclidean((0, 0), (3, 4)) == 5.0
     """
     # YOUR CODE HERE
-    return math.sqrt((a[0] - b[0])** 2+(a[1] - b[1])**2)
+    return math.sqrt((a[0] - b[0])** 2+(a[1] - b[1])**2)  # straight-line distance
 
 
 # ---------------------------------------------------------------- ALGORITHMS
@@ -126,20 +126,20 @@ def bfs(problem: GridProblem) -> SearchResult:
     """
     # YOUR CODE HERE
     
-    frontier = deque([problem.start])
-    parent = {problem.start: None}
+    frontier = deque([problem.start]) # FIFO queue
+    parent = {problem.start: None}  # also marks cells already seen
     expansion=0 
     while frontier:
-        cell=frontier.popleft()
+        cell=frontier.popleft() # oldest cell first
         expansion+=1
         if problem.is_goal(cell):
             path = reconstruct_path(parent, problem.goal)
             return SearchResult( path=path,cost=path_cost(problem, path),expanded=expansion,)
         for neighbor in problem.neighbors(cell):
-            if neighbor not in parent:
+            if neighbor not in parent: # not seen yet
                 parent[neighbor]=cell
                 frontier.append(neighbor)
-    return SearchResult(expanded=expansion,)
+    return SearchResult(expanded=expansion,)  # no path
 
 
 
@@ -158,27 +158,27 @@ def ucs(problem: GridProblem) -> SearchResult:
       - for each neighbour n: new_g = g[cell] + problem.cost(n); keep it if it is better
     """
     # YOUR CODE HERE
-    frontier = [(0,0,problem.start)]
+    frontier = [(0,0,problem.start)]  # heap of (cost, tie, cell)
     parent = {problem.start: None}
-    g={problem.start:0}
+    g={problem.start:0} # best known cost to each cell
     expanded=set()
     tie=0
     while frontier:
-        cost_so_far,_,cell=heapq.heappop(frontier)
-        if cell in expanded:
+        cost_so_far,_,cell=heapq.heappop(frontier)  # cheapest cell first
+        if cell in expanded:  # never expand a cell twice
             continue
         expanded.add(cell)
-        if problem.is_goal(cell):
-            path=reconstruct_path(parent,cell)
+        if problem.is_goal(cell):  # goal test on pop -> cheapest path
+            path=reconstruct_path(parent,cell) 
             return SearchResult(path=path, cost=cost_so_far,expanded=len(expanded),)
         for neighbor in problem.neighbors(cell):
             new_cost=cost_so_far+problem.cost(neighbor)
-            if new_cost<g.get(neighbor, float("inf")):
+            if new_cost<g.get(neighbor, float("inf")):  # found a cheaper way
                 g[neighbor]=new_cost
                 parent[neighbor]=cell
                 tie+=1
                 heapq.heappush(frontier,(new_cost, tie, neighbor))
-    return SearchResult(expanded=len(expanded))
+    return SearchResult(expanded=len(expanded))  # no path
             
 
 def astar(problem: GridProblem,
@@ -196,8 +196,8 @@ def astar(problem: GridProblem,
     expanded = set()
     tie = 0
     while frontier:
-        _, _, cell = heapq.heappop(frontier)
-        if cell in expanded:
+        _, _, cell = heapq.heappop(frontier) # lowest f = g + h first
+        if cell in expanded: # never expand a cell twice
             continue
         expanded.add(cell)
         if problem.is_goal(cell):
@@ -210,6 +210,7 @@ def astar(problem: GridProblem,
                 parent[neighbor] = cell
                 tie += 1
                 heapq.heappush(frontier, (new_g + heuristic(neighbor, goal), tie, neighbor))
-    return SearchResult(expanded=len(expanded))
+                # f = g + h
+    return SearchResult(expanded=len(expanded)) # no path
 
 

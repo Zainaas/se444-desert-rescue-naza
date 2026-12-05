@@ -152,36 +152,38 @@ class RescueDrone:
                 self.world.detect_prob, # camera detection chance per cell
                 candidates, # cells we are allowed to pick
                 lambda c: manhattan(self.pos,c)) # travel cost = distance from drone
-
+            # BONUS: risk-aware mode, off by default (set drone.risk_aware = True to turn on)
             if getattr(self,"risk_aware",False):
-                MAX_RISK=0.10
-                def score(c):
+                MAX_RISK=0.10 # highest storm risk we accept
+                def score(c): # chance of finding the hiker per unit of travel
                     return self.belief.get(c,0.0) * self.world.detect_prob(c)/(1+manhattan(self.pos,c))
                 best=None
-                best_value=score(target) if target is not None else 0.0
+                best_value=score(target) if target is not None else 0.0  # best safe score to beat
                 for c in sorted(unknown):
                     if c in self.excluded:
                         continue
-                    if not any(n in self.safety.visited for n in self.world.neighbors(c)):
+                    if not any(n in self.safety.visited for n in self.world.neighbors(c)):  # no dust reading next to it
                         continue
-                    risk = q
+                    risk = q # start from the prior
                     for d in self.world.neighbors(c):
-                        if f"Dust_{d[0]}_{d[1]}" not in self.safety.kb.facts:
+                        if f"Dust_{d[0]}_{d[1]}" not in self.safety.kb.facts: # use recorded dust only
                             continue
                         nbrs=self.world.neighbors(d)
-                        if any(n in storms for n in nbrs):
+                        if any(n in storms for n in nbrs):  # dust already explained by a proved storm
                             continue
-                        k=sum(1 for n in nbrs if n not in safe and n not in storms)
+                        k=sum(1 for n in nbrs if n not in safe and n not in storms) # still possible neighbours
                         if k==0:
                             continue # avoid deviding by zero
-                        risk=max(risk,q/(1-(1-q)**k))
+                        risk=max(risk,q/(1-(1-q)**k)) # keep the highest risk
+
                     if risk>MAX_RISK:
                         continue
-                    value=(1-risk)*score(c)
+                    value=(1-risk)*score(c)   # score x chance the cell is safe
+
                     if value>best_value:
                         best, best_value=c,value
-                if best is not None:
-                    route = astar(GridProblem(self.world,self.pos,best,allowed=safe|{best}),manhattan)
+                if best is not None:  # only after comparing all cells
+                    route = astar(GridProblem(self.world,self.pos,best,allowed=safe|{best}),manhattan)  # safe cells, then one risky step
                     if route.found:
                         return route.path
                     self.excluded.add(best)

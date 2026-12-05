@@ -1,3 +1,6 @@
+Video: https://youtu.be/yzbTRUXFrhI
+Report: in report folder
+
 # Desert Rescue Drone — SE 444 Course Project (Fall 2026)
 
 ![A rescue drone scans the dunes of the Empty Quarter while a sandstorm approaches](docs/images/hero.jpg)
@@ -8,15 +11,15 @@
 
 You will build one rational agent that uses four ideas from the course:
 
-| Phase | Idea from the course | What the drone does with it | Points |
-|---|---|---|---|
-| 1 | **Search** (BFS, UCS, A\*) — Lecture 3 | finds the cheapest route over sand, rocks and dunes | 25 |
-| 2 | **Logic** (Horn rules, forward chaining) — Lecture 7 | proves which cells are safe and where the sandstorms are | 20 |
-| 3 | **Planning** (STRIPS) — Lecture 9 | plans the delivery: pick up, fly, refuel, drop | 20 |
-| 4 | **Probability** (Bayes' rule) — Lecture 10 | keeps a belief map of where the hiker is | 20 |
-| 5 | **The full mission** | joins phases 1–4 into one agent | 5 |
-| — | Report, video, repository | | 10 |
-| | **Total** | | **100** |
+| Phase | Idea from the course                                 | What the drone does with it                              | Points  |
+| ----- | ---------------------------------------------------- | -------------------------------------------------------- | ------- |
+| 1     | **Search** (BFS, UCS, A\*) — Lecture 3               | finds the cheapest route over sand, rocks and dunes      | 25      |
+| 2     | **Logic** (Horn rules, forward chaining) — Lecture 7 | proves which cells are safe and where the sandstorms are | 20      |
+| 3     | **Planning** (STRIPS) — Lecture 9                    | plans the delivery: pick up, fly, refuel, drop           | 20      |
+| 4     | **Probability** (Bayes' rule) — Lecture 10           | keeps a belief map of where the hiker is                 | 20      |
+| 5     | **The full mission**                                 | joins phases 1–4 into one agent                          | 5       |
+| —     | Report, video, repository                            |                                                          | 10      |
+|       | **Total**                                            |                                                          | **100** |
 
 **Deadline: Saturday 28 November 2026, 23:59.** Released Sunday 8 November 2026 (3 weeks). No extensions.
 
@@ -60,8 +63,8 @@ The drone has two sensors:
 
 ![Left: dust in the air next to a sandstorm. Right: the thermal camera sees a warm person on a cell](docs/images/sensors.jpg)
 
-*Left: the dust sensor. Dust in the air means a storm is in a neighbouring cell, but not which one.
-Right: the thermal camera sees a warm body only in the cell directly below the drone.*
+_Left: the dust sensor. Dust in the air means a storm is in a neighbouring cell, but not which one.
+Right: the thermal camera sees a warm body only in the cell directly below the drone._
 
 The search flies **low** (the camera needs it), so sandstorms are deadly.
 The delivery flies **high**, above the storms.
@@ -123,14 +126,14 @@ python main.py --test search            # tests: warmup | search | logic | plann
 python main.py --id 123456 --phase search
 ```
 
-| You edit | Phase |
-|---|---|
-| `core/warmup.py` | 0 – Warm-up (not graded) |
-| `core/search.py` | 1 – Search |
-| `core/logic.py` | 2 – Logic |
-| `core/planning.py` | 3 – Planning |
-| `core/bayes.py` | 4 – Probability |
-| `agent/drone.py` → `plan_next_leg()` only | 5 – Mission |
+| You edit                                  | Phase                    |
+| ----------------------------------------- | ------------------------ |
+| `core/warmup.py`                          | 0 – Warm-up (not graded) |
+| `core/search.py`                          | 1 – Search               |
+| `core/logic.py`                           | 2 – Logic                |
+| `core/planning.py`                        | 3 – Planning             |
+| `core/bayes.py`                           | 4 – Probability          |
+| `agent/drone.py` → `plan_next_leg()` only | 5 – Mission              |
 
 Every place you must write code says `# YOUR CODE HERE` and raises `NotImplementedError`.
 **Do not change** `world/`, `tests/`, `viz/`, `main.py`, or any code marked PROVIDED. Grading runs
@@ -146,20 +149,20 @@ Each file explains its functions in detail, with hints and examples. Here is the
 
 Find routes on the map. Moving into a cell costs its terrain cost.
 
-| Function | Returns |
-|---|---|
-| `manhattan(a, b)`, `euclidean(a, b)` | heuristic distances |
-| `bfs(problem)` | the path with the **fewest moves** |
-| `ucs(problem)` | the **cheapest** path |
-| `astar(problem, heuristic)` | the cheapest path, expanding fewer cells |
+| Function                             | Returns                                  |
+| ------------------------------------ | ---------------------------------------- |
+| `manhattan(a, b)`, `euclidean(a, b)` | heuristic distances                      |
+| `bfs(problem)`                       | the path with the **fewest moves**       |
+| `ucs(problem)`                       | the **cheapest** path                    |
+| `astar(problem, heuristic)`          | the cheapest path, expanding fewer cells |
 
 Each returns a `SearchResult(path, cost, expanded)`. Use only `problem.neighbors()` and
 `problem.cost()`, because in the mission the drone may only use cells it has proved safe.
 
 ![BFS, UCS and A* on the example map: routes and cells expanded](docs/images/fig_search.png)
 
-*On the example map, all three routes have 22 moves. BFS ignores cost and crosses dunes (cost 36).
-UCS and A\* find the cheapest route (cost 27), but A\* expands about half as many cells.*
+_On the example map, all three routes have 22 moves. BFS ignores cost and crosses dunes (cost 36).
+UCS and A\* find the cheapest route (cost 27), but A\* expands about half as many cells._
 
 ### Phase 2 — Logic (`core/logic.py`, 20 points)
 
@@ -188,13 +191,13 @@ depending on the A\* route cost **on your map**. Refuelling is possible at Base 
 
 ![The delivery problem on the example map and the 8-action plan](docs/images/fig_plan.png)
 
-*`Fly(Base,Hiker,4)` means "fly from Base to Hiker with 4 fuel units in the tank". Your map
-gives different fuel costs, so your plan may be different (for example, it may need a refuel).*
+_`Fly(Base,Hiker,4)` means "fly from Base to Hiker with 4 fuel units in the tank". Your map
+gives different fuel costs, so your plan may be different (for example, it may need a refuel)._
 
 ### Phase 4 — Probability (`core/bayes.py`, 20 points)
 
 The drone keeps `belief[cell] = P(hiker in cell | all scans so far)`. The starting belief (prior)
-is highest near the last phone signal. When the camera sees **nothing** in cell *c*:
+is highest near the last phone signal. When the camera sees **nothing** in cell _c_:
 
 ```
 P(miss)       = 1 − belief[c] · d(c)
@@ -203,12 +206,12 @@ belief[x≠c]  ← belief[x] / P(miss)
 ```
 
 You write `normalize`, `update_after_miss`, `detection_chance` and `choose_search_cell`.
-The last one picks the cell with the best *chance of finding the hiker per unit of fuel*.
+The last one picks the cell with the best _chance of finding the hiker per unit of fuel_.
 
 ![The belief map before any scan and after 110 scans that found nobody](docs/images/fig_belief.png)
 
-*Each scan that finds nobody lowers the belief of the scanned cell. The belief of every other
-cell rises, so the drone moves on to the next most likely area.*
+_Each scan that finds nobody lowers the belief of the scanned cell. The belief of every other
+cell rises, so the drone moves on to the next most likely area._
 
 ### Phase 5 — The mission (`agent/drone.py`, 5 points)
 
@@ -223,8 +226,8 @@ python main.py --id 123456 --phase mission --save mission.png    # picture for y
 
 ![The full mission on the example map: trail, proved-safe cells, proved storms and the belief map](docs/images/fig_mission.png)
 
-*Blue line: the drone's trail. Green dots: cells proved safe. Purple X: storms proved by logic.
-Rings: the true storms, shown at the end. Red shading: the belief map.*
+_Blue line: the drone's trail. Green dots: cells proved safe. Purple X: storms proved by logic.
+Rings: the true storms, shown at the end. Red shading: the belief map._
 
 The drone must **never crash**. On most maps it finds the hiker. On some maps the hiker sits
 in a place your logic can never prove safe. That is not a bug. Explain it in your report.
@@ -255,17 +258,17 @@ Submit on Blackboard before the deadline:
 
 ## 5. Grading
 
-| Part | Points | How it is graded |
-|---|---|---|
-| Phase 1 – Search | 25 | hidden tests on your map + 3 other maps |
-| Phase 2 – Logic | 20 | hidden tests: the exact safe and storm cells must match |
-| Phase 3 – Planning | 20 | hidden tests: valid **and** shortest plans for many fuel settings |
-| Phase 4 – Probability | 20 | hidden tests: exact belief values |
-| Phase 5 – Mission | 5 | never crashes; finds the hiker when the reference finds it |
-| Report | 5 | answers to the questions in section 4, on your map |
-| Video | 3 | the mission running, with a clear explanation |
-| Repository | 2 | clean, readable code; regular commits |
-| **Bonus** | +5 | a **risk-aware drone**: when no safe cell is worth searching, it may enter an unknown cell whose storm chance is low. Estimate that chance with probability, and compare the success rate over 20 seeds in your report. |
+| Part                  | Points | How it is graded                                                                                                                                                                                                        |
+| --------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 1 – Search      | 25     | hidden tests on your map + 3 other maps                                                                                                                                                                                 |
+| Phase 2 – Logic       | 20     | hidden tests: the exact safe and storm cells must match                                                                                                                                                                 |
+| Phase 3 – Planning    | 20     | hidden tests: valid **and** shortest plans for many fuel settings                                                                                                                                                       |
+| Phase 4 – Probability | 20     | hidden tests: exact belief values                                                                                                                                                                                       |
+| Phase 5 – Mission     | 5      | never crashes; finds the hiker when the reference finds it                                                                                                                                                              |
+| Report                | 5      | answers to the questions in section 4, on your map                                                                                                                                                                      |
+| Video                 | 3      | the mission running, with a clear explanation                                                                                                                                                                           |
+| Repository            | 2      | clean, readable code; regular commits                                                                                                                                                                                   |
+| **Bonus**             | +5     | a **risk-aware drone**: when no safe cell is worth searching, it may enter an unknown cell whose storm chance is low. Estimate that chance with probability, and compare the success rate over 20 seeds in your report. |
 
 Passing the public tests (`--test all`) is a good sign, but the hidden tests check more cases.
 
@@ -280,12 +283,12 @@ The final exam includes questions on this project.
 The goal of this project is **practice**. You learn search, logic, planning and probability by writing
 them yourself. An AI tool can be your **tutor**, but it must not be your **programmer**.
 
-| ✅ Allowed (tutor) | ❌ Not allowed (programmer) |
-|---|---|
-| Asking an AI to **explain** a concept ("how does forward chaining work?") | Asking an AI to **write** or **complete** a function from this project |
+| ✅ Allowed (tutor)                                                                         | ❌ Not allowed (programmer)                                                                |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Asking an AI to **explain** a concept ("how does forward chaining work?")                  | Asking an AI to **write** or **complete** a function from this project                     |
 | Asking what an error message means, or why your code fails a test, then fixing it yourself | Copilot **Agent** or **Edit** mode on this repository, or any tool that changes your files |
-| Asking for a small example on a **different** problem (e.g. BFS on a toy graph) | Accepting inline suggestions inside a `# YOUR CODE HERE` block |
-| GitHub Copilot **Chat in Ask mode** (free with the GitHub Student Developer Pack) | Copying code from other students or from last year |
+| Asking for a small example on a **different** problem (e.g. BFS on a toy graph)            | Accepting inline suggestions inside a `# YOUR CODE HERE` block                             |
+| GitHub Copilot **Chat in Ask mode** (free with the GitHub Student Developer Pack)          | Copying code from other students or from last year                                         |
 
 **Copilot setup for this project:** use Chat in **Ask** mode, and turn off inline suggestions for this
 workspace (click the Copilot icon in the status bar → disable completions).
@@ -297,11 +300,11 @@ and the oral check (section 5) will show it.
 
 ## 7. Suggested schedule
 
-| Week | Work |
-|---|---|
-| 1 (8–14 Nov) | Phase 1 Search + Phase 2 Logic |
+| Week          | Work                                                             |
+| ------------- | ---------------------------------------------------------------- |
+| 1 (8–14 Nov)  | Phase 1 Search + Phase 2 Logic                                   |
 | 2 (15–21 Nov) | Phase 3 Planning + Phase 4 Probability (after the Bayes lecture) |
-| 3 (22–28 Nov) | Phase 5 Mission, report, video |
+| 3 (22–28 Nov) | Phase 5 Mission, report, video                                   |
 
 ## 8. FAQ
 

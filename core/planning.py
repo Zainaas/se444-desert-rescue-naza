@@ -67,12 +67,12 @@ class Action:
     def is_applicable(self, state: State) -> bool:
         """True if every precondition fact is in `state`."""
         # YOUR CODE HERE
-        return self.pre <= state
+        return self.pre <= state # all preconditions are true
     
     def apply(self, state: State) -> State:
         """Result of doing the action: (state - delete) | add. Return a frozenset."""
         # YOUR CODE HERE
-        return frozenset((state - self.delete) | self.add)
+        return frozenset((state - self.delete) | self.add)# remove delete list, add add list
 
     def __str__(self) -> str:
         return self.name
@@ -139,13 +139,14 @@ def ground_pickup_and_drop(items: Dict[str, str]) -> List[Action]:
     """
     # YOUR CODE HERE
     actions = []
-    for i, s in items.items():
+    for i, s in items.items():   # one PickUp per item, at its own site
+
         actions.append(make_action(
             f"PickUp({i},{s})",
             pre=[f"At({s})", f"ItemAt({i},{s})", "HandEmpty"],
             add=[f"Holding({i})"],
             delete=[f"ItemAt({i},{s})", "HandEmpty"]))
-    for i in items:
+    for i in items:# one Drop per item, at the hiker
         actions.append(make_action(
             f"Drop({i})",
             pre=["At(Hiker)", f"Holding({i})"],
@@ -177,14 +178,14 @@ def forward_bfs(problem: PlanningProblem) -> PlanResult:
     """
     # YOUR CODE HERE
     start = problem.initial
-    queue = deque([start])
-    parent: Dict[State, Optional[Tuple[State, Action]]] = {start: None}
+    queue = deque([start])  # FIFO queue of states
+    parent: Dict[State, Optional[Tuple[State, Action]]] = {start: None} # state is (previous state, action)
     expanded = 0
     while queue:
         state = queue.popleft() 
         expanded +=1
         if problem.is_goal(state):
-            plan = []
+            plan = [] # walk back through parents to rebuild the plan
             current = state
             while current != start:
                 previous, action = parent[current]
@@ -196,7 +197,7 @@ def forward_bfs(problem: PlanningProblem) -> PlanResult:
             if not action.is_applicable(state):
                 continue
             next_state = action.apply(state)
-            if next_state in parent:
+            if next_state in parent:  # state already seen
                 continue
             parent[next_state]=(state,action)
             queue.append(next_state)
@@ -217,11 +218,11 @@ def forward_astar(problem: PlanningProblem,
     g = {start: 0}
     parent: Dict[State, Optional[Tuple[State, Action]]] = {start: None}
     counter =0
-    frontier = [(h(start, problem.goal), counter, start)]
-    closed =set()
+    frontier = [(h(start, problem.goal), counter, start)]  # heap of (f, tie, state)
+    closed =set()  # states already expanded
     expanded =0
     while frontier:
-        f,_,state = heapq.heappop(frontier)
+        f,_,state = heapq.heappop(frontier) # lowest f = g + h first
         if state in closed:
             continue
         closed.add(state)
@@ -238,8 +239,8 @@ def forward_astar(problem: PlanningProblem,
         for action in problem.actions:
             if action.is_applicable(state):
                 next_state = action.apply(state)
-                new_g = g[state] +1
-                if next_state not in g or new_g < g[next_state]:
+                new_g = g[state] +1  # every action costs 1
+                if next_state not in g or new_g < g[next_state]:  # found a shorter way
                     g[next_state] = new_g
                     parent[next_state] = (state,action) 
                     counter+=1
